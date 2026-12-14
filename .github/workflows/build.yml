@@ -1,0 +1,26 @@
+name: Build C++ Project
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Kompilacja
+        run: cmake --build build
+
+      - name: Zapisanie paczki (artefaktu)
+        uses: actions/upload-artifact@v4
+        with:
+          name: progression-${{ github.ref_name }}
+          path: build/progression
