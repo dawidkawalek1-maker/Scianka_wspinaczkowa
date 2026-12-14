@@ -1,9 +1,12 @@
-name: Build C++ Project
+name: Build and Release C++ Project
 
 on:
   push:
     tags:
       - '*'
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -13,14 +16,16 @@ jobs:
       - name: Pobranie kodu
         uses: actions/checkout@v4
 
-      - name: Konfiguracja CMake
+      - name: Konfiguracja CMake (tryb Release)
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Kompilacja
         run: cmake --build build
 
-      - name: Zapisanie paczki (artefaktu)
-        uses: actions/upload-artifact@v4
+      - name: Spakowanie paczki
+        run: zip -j progression-${{ github.ref_name }}.zip build/progression
+
+      - name: Utworzenie GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: progression-${{ github.ref_name }}
-          path: build/progression
+          files: progression-${{ github.ref_name }}.zip
